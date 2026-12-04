@@ -1,22 +1,38 @@
-steps:
-  - name: Check out repo
-    uses: actions/checkout@v4
+name: Update Weather
 
-  - name: Set up Python
-    uses: actions/setup-python@v5
-    with:
-      python-version: '3.11'
+on:
+  schedule:
+    - cron: '0 0,6,12,18 * * *' # Update with your 4 required UTC hours
+  workflow_dispatch:
 
-  - name: Install dependencies
-    run: pip install -r requirements.txt
+jobs:
+  update-weather:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
-  - name: Run weather script
-    run: python weather.py
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Commit updated data
-    run: |
-      git config user.name "Weather Agent"
-      git config user.email "actions@github.com"
-      git add historical_weather.csv forecast_weather.csv daily_log.csv
-      git commit -m "Update weather data $(date +'%Y-%m-%d')" || echo "No changes to commit"
-      git push
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run weather update script
+        run: python update_weather.py
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@://github.com"
+
+      - name: Commit and push changes
+        run: |
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update weather data" && git push)
+
