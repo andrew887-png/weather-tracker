@@ -92,4 +92,5 @@ def get_current_weather(lat, lon):
     }
     response = requests.get(url, params=params)
     return response.json()
-    
+log_file = "daily_log.csv"
+log_df.to_csv(log_file, mode='a', header=not os.path.isfile(log_file), index=False)
